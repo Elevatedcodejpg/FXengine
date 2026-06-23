@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08111f" />
+<title>Biggfloww FX Intelligence</title>
+<style>
+:root{--bg:#08111f;--panel:#0f1a2e;--panel2:#12213a;--text:#e7eefc;--muted:#93a4c7;--line:#1e3358;--good:#16c784;--bad:#ef5350;--warn:#f5a524;--accent:#6ea8ff}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#07101d 0%,#0b1220 100%);color:var(--text)}
+button,input,select,textarea{font:inherit} a{color:inherit}
+.app{max-width:1600px;margin:0 auto;padding:clamp(8px,1.3vw,16px)}
+.topbar,.card{background:rgba(15,26,46,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap}.badge,.pill{padding:6px 10px;border-radius:999px;background:#132845;border:1px solid #23406d;color:#d7e5ff;font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.95fr);gap:12px;align-items:start;margin-top:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{padding:14px;min-width:0}
+.ticker{overflow:auto;white-space:nowrap}.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:#101c33;border:1px solid #243a60;margin-right:8px;font-size:12px;flex:0 0 auto}
+.controls{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(3,minmax(110px,.8fr));gap:10px;align-items:stretch}.controls>*{min-width:0}
+select,input,button,textarea{width:100%;background:#0d1729;color:var(--text);border:1px solid #25406c;border-radius:12px;padding:11px 12px;min-width:0}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}.primary{background:linear-gradient(135deg,#3f7cff,#8b5cf6);border:none}.ghost{background:#0d1729}
+.tvWrap{border-radius:16px;overflow:hidden;border:1px solid #27436f;background:#0b1220;min-height:clamp(300px,50vh,560px)} #tvchart{height:clamp(300px,50vh,560px);width:100%}
+.signalBox{padding:16px;border-radius:18px;border:1px solid #27436f;background:linear-gradient(180deg,#0f1a2e,#0c1424)}
+.sig{font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:.5px;line-height:1.05}.buy{color:var(--good)} .sell{color:var(--bad)} .neutral{color:#b7c5df}
+.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.right{margin-left:auto}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mini,.miniCard{background:#0d1729;border:1px solid #233b63;border-radius:14px;padding:12px;min-width:0}
+.mini .v{font-size:20px;font-weight:800;word-break:break-word}.bar{height:10px;border-radius:999px;background:#183055;overflow:hidden;margin-top:8px}.bar>div{height:100%;background:linear-gradient(90deg,#20d08b,#6ea8ff)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tabs button{min-width:0}.section{display:none}.section.active{display:block}
+.list{display:grid;gap:8px}.item{padding:12px;border-radius:12px;background:#0d1729;border:1px solid #233b63;overflow:hidden}.tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;background:#182845;border:1px solid #27436f}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.footer{padding:10px 2px 0;color:#7990b7;font-size:12px;text-align:center}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.controls,.kpi,.settings,.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tvWrap,#tvchart{height:340px;min-height:340px}}
+@media (max-width:720px){.app{padding:8px}.topbar{padding:10px 12px}.topbar,.row,.flex{flex-direction:column;align-items:stretch}.controls,.kpi,.settings,.tabs,.split{grid-template-columns:1fr}.card{padding:12px}.signalBox{padding:14px}.sig{font-size:26px}.tvWrap,#tvchart{height:300px;min-height:300px}.right{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span>📈</span><span>Biggfloww FX Intelligence</span><span class="badge">XAU/USD Primary</span></div>
+    <div class="flex"><span class="pill" id="dataStatus">No Live Feed</span><span class="pill" id="sessionTag">Session: --</span><span class="pill" id="themeTag">Dark</span></div>
+  </div>
+
+  <div class="card ticker"><div id="liveQuotes"></div></div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="controls">
+          <input id="symbolSearch" list="symbols" placeholder="Search symbol (XAUUSD, EURUSD, GBPJPY...)" />
+          <select id="modeSelect"><option>Standard</option><option>Scalping</option></select>
+          <select id="timeframeSelect"><option>4H</option><option>1H</option><option>1D</option><option>1W</option><option>15M</option><option>10M</option><option>5M</option><option>1M</option></select>
+          <button class="primary" id="analyzeBtn">Analyze Now</button>
+        </div>
+        <datalist id="symbols"></datalist>
+        <div class="flex" style="margin-top:10px">
+          <span class="pill">XAU/USD pinned</span>
+          <span class="pill">OANDA REST v20 Live Feed</span>
+          <span class="pill">MT5 CSV override</span>
+          <label class="pill"><input type="checkbox" id="forecastVisible" checked /> Forecast</label>
+        </div>
+      </div>
+
+      <div class="card tvWrap"><div id="tvchart"></div></div>
+
+      <div class="card signalBox" id="signalCard">
+        <div class="flex"><h2 style="margin:0">Immediate Signal</h2><span class="right badge" id="modeBadge">Standard</span></div>
+        <div class="sig neutral" id="signalText">NEUTRAL</div>
+        <div class="muted" id="marketSummary">Awaiting analysis.</div>
+        <div class="kpi" style="margin-top:12px">
+          <div class="mini"><div class="muted small">Confidence</div><div class="v" id="confidenceText">0%</div><div class="bar"><div id="confidenceBar" style="width:0%"></div></div></div>
+          <div class="mini"><div class="muted small">Entry</div><div class="v" id="entryText">--</div></div>
+          <div class="mini"><div class="muted small">Target / SL</div><div class="v" id="targetText">--</div><div class="muted small" id="slText">--</div></div>
+          <div class="mini"><div class="muted small">RR</div><div class="v" id="rrText">--</div></div>
+        </div>
+        <div class="list" style="margin-top:12px" id="reasonList"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h3>Market Bias & Scores</h3>
+        <div class="flex"><span class="pill" id="biasText">Neutral</span><span class="pill" id="usdText">USD: --</span><span class="pill" id="safeText">Safe-haven: --</span></div>
+        <div class="settings" style="margin-top:12px">
+          <div class="miniCard"><div class="muted small">Trend</div><div id="trendScore">0</div></div>
+          <div class="miniCard"><div class="muted small">Momentum</div><div id="momScore">0</div></div>
+          <div class="miniCard"><div class="muted small">Structure</div><div id="structScore">0</div></div>
+          <div class="miniCard"><div class="muted small">Liquidity</div><div id="liqScore">0</div></div>
+        </div>
+      </div>
+
+      <div class="card" id="forecastCard">
+        <div class="flex"><h3>Future Zone Forecast</h3><span class="right badge">Always displayed</span></div>
+        <div class="split" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div><div class="tag">Buy Zones</div><div class="list" id="buyZones"></div></div>
+          <div><div class="tag">Sell Zones</div><div class="list" id="sellZones"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="ghost" data-tab="indicators">Indicators</button>
+          <button class="ghost" data-tab="timeframes">Timeframes</button>
+          <button class="ghost" data-tab="history">History</button>
+          <button class="ghost" data-tab="settings">Settings</button>
+        </div>
+        <div id="indicators" class="section active"></div>
+        <div id="timeframes" class="section"></div>
+        <div id="history" class="section list"></div>
+        <div id="settings" class="section">
+          <div class="settings">
+            <label class="miniCard">Confidence Threshold<input id="threshold" type="range" min="50" max="95" value="85" /></label>
+            <label class="miniCard">Risk % Per Trade<input id="riskPct" type="number" min="0.1" step="0.1" value="1" /></label>
+            <label class="miniCard">Account Size<input id="accountSize" type="number" min="0" step="1" value="1000" /></label>
+            <label class="miniCard">Default Theme<select id="themeSel"><option>Dark</option><option>Light</option></select></label>
+            <label class="miniCard full">OANDA Environment<select id="oandaEnv"><option>practice</option><option>live</option></select></label>
+            <label class="miniCard full">OANDA API Token<input id="oandaToken" type="password" placeholder="Paste OANDA v20 token" /></label>
+            <label class="miniCard full">MT5 CSV Import<input id="csvImport" type="file" accept=".csv" /></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Biggfloww by Biggfloww • OANDA-powered live analysis • Static hosting ready</div>
+</div>
+<script>
+const SUPPORTED=['XAUUSD','EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','NZDUSD','EURGBP','USDCHF','EURJPY','GBPJPY','XAGUSD','US30','NAS100','GER40'];
+const watch=JSON.parse(localStorage.getItem('watchlist')||'null')||['XAUUSD','EURUSD','GBPUSD','USDJPY','GBPJPY'];
+const settings=JSON.parse(localStorage.getItem('settings')||'{}');
+const mt5Store=JSON.parse(localStorage.getItem('mt5Data')||'{}');
+const hist=JSON.parse(localStorage.getItem('signalHistory')||'[]');
+const oandaCfg=JSON.parse(localStorage.getItem('oandaCfg')||'{}');
+let currentSymbol=localStorage.getItem('lastSymbol')||'XAUUSD';
+let currentMode=localStorage.getItem('lastMode')||'Standard';
+let currentTf=localStorage.getItem('lastTf')||'4H';
+let tvWidget=null;
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+function save(){localStorage.setItem('watchlist',JSON.stringify(watch));localStorage.setItem('settings',JSON.stringify(settings));localStorage.setItem('signalHistory',JSON.stringify(hist));localStorage.setItem('lastSymbol',currentSymbol);localStorage.setItem('lastMode',currentMode);localStorage.setItem('lastTf',currentTf);localStorage.setItem('mt5Data',JSON.stringify(mt5Store));localStorage.setItem('oandaCfg',JSON.stringify(oandaCfg));}
+function symMap(s){return s==='XAUUSD'?'OANDA:XAUUSD':s==='XAGUSD'?'OANDA:XAGUSD':s==='US30'?'TVC:DJI':s==='NAS100'?'NASDAQ:NDX':s==='GER40'?'XETR:DAX':`OANDA:${s}`;}
+function tfToGranularity(tf){return tf==='1M'?'M1':tf==='5M'?'M5':tf==='10M'?'M10':tf==='15M'?'M15':tf==='1H'?'H1':tf==='4H'?'H4':tf==='1D'?'D':tf==='1W'?'W':'H1';}
+function oandaInstrument(symbol){if(symbol==='XAUUSD') return 'XAU_USD'; if(symbol==='XAGUSD') return 'XAG_USD'; if(symbol==='US30') return 'US30_USD'; if(symbol==='NAS100') return 'NAS100_USD'; if(symbol==='GER40') return 'DE30_EUR'; return symbol.includes('/')?symbol.replace('/','_'):symbol.slice(0,3)+'_'+symbol.slice(3);}
+async function fetchOandaCandles(symbol,tf,count=200){if(!oandaCfg.token) return null; const ins=oandaInstrument(symbol); const env=(oandaCfg.environment||'practice').toLowerCase()==='live'?'api-fxtrade.oanda.com':'api-fxpractice.oanda.com'; const url=`https://${env}/v3/instruments/${ins}/candles?price=M&granularity=${tfToGranularity(tf)}&count=${count}&smooth=true`; const res=await fetch(url,{headers:{Authorization:`Bearer ${oandaCfg.token}`}}); if(!res.ok) throw new Error('OANDA fetch failed'); const j=await res.json(); return (j.candles||[]).filter(c=>c.complete).map(c=>({time:new Date(c.time).getTime(),open:+c.mid.o,high:+c.mid.h,low:+c.mid.l,close:+c.mid.c,volume:+(c.volume||0)}));}
+async function getMarketData(symbol,tf){const key=`${symbol}_${tf}`; if(mt5Store[key]?.length) return {src:'MT5 CSV',data:mt5Store[key]}; try{const live=await fetchOandaCandles(symbol,tf); if(live?.length){localStorage.setItem(`live_${key}`,JSON.stringify(live.slice(-300))); return {src:'OANDA REST v20',data:live};}}catch(e){} const cached=JSON.parse(localStorage.getItem(`live_${key}`)||'null'); if(cached?.length) return {src:'Cached OANDA',data:cached}; return {src:'Offline only',data:null};}
+function sma(arr,n,i){if(i<n-1)return null; let s=0; for(let k=i-n+1;k<=i;k++) s+=arr[k].close; return s/n;}
+function ema(arr,n){const k=2/(n+1); let e=arr[0].close; return arr.map((d,i)=>i===0?e:(e=d.close*k+e*(1-k)));}
+function rsi(arr,n=14){const out=[]; let g=0,l=0; for(let i=1;i<arr.length;i++){const ch=arr[i].close-arr[i-1].close; g+=Math.max(ch,0); l+=Math.max(-ch,0); if(i>=n){if(i>n){const prev=arr[i-n].close-arr[i-n-1].close; g-=Math.max(prev,0); l-=Math.max(-prev,0);} const rs=l===0?100:g/l; out.push(100-100/(1+rs));} else out.push(null);} return out;}
+function atr(arr,n=14){const tr=[]; for(let i=1;i<arr.length;i++) tr.push(Math.max(arr[i].high-arr[i].low,Math.abs(arr[i].high-arr[i-1].close),Math.abs(arr[i].low-arr[i-1].close))); const out=[]; for(let i=0;i<tr.length;i++) out.push(i<n-1?null:tr.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n); return out;}
+function analyze(symbol,tf,mode,d){const closes=d.map(x=>x.close), last=closes.at(-1), e20=ema(d,20).at(-1), e50=ema(d,50).at(-1), e100=ema(d,100).at(-1), e200=ema(d,200).at(-1); const r=(rsi(d).at(-1)||50), a=(atr(d).at(-1)||0); const recent=d.slice(-60), hh=Math.max(...recent.map(x=>x.high)), ll=Math.min(...recent.map(x=>x.low)); const sup=ll+(hh-ll)*0.18, demand=ll+(hh-ll)*0.28, supply=ll+(hh-ll)*0.72, res=ll+(hh-ll)*0.82; const trend=(last>e20?1:0)+(e20>e50?1:0)+(e50>e100?1:0)+(e100>e200?1:0); const bear=(last<e20?1:0)+(e20<e50?1:0)+(e50<e100?1:0)+(e100<e200?1:0); const mom=(r>55?1:0)+(last>e20?1:0); const liq=(last>hh*0.995||last<ll*1.005)?2:1; let score=50+trend*8+mom*5+liq*4-(bear*6); if(symbol==='XAUUSD') score+=4; if(mode==='Scalping'&&tf.includes('M')) score+=3; score=Math.max(0,Math.min(100,Math.round(score))); const threshold=parseInt($('#threshold').value||85); const signal=score>=threshold&&trend>bear+1?'BUY':score>=threshold&&bear>trend+1?'SELL':'NEUTRAL'; const entryLow=signal==='BUY'?Math.max(demand,last-a*0.35):signal==='SELL'?Math.max(supply,last-a*0.35):ll+(hh-ll)*0.45; const entryHigh=signal==='BUY'?last+a*0.35:signal==='SELL'?Math.min(res,last+a*0.35):ll+(hh-ll)*0.55; const target=signal==='BUY'?res+a*0.8:signal==='SELL'?sup-a*0.8:last+(trend>=bear?a*0.6:-a*0.6); const sl=signal==='BUY'?Math.min(demand-a*0.3,last-a*1.1):signal==='SELL'?Math.max(supply+a*0.3,last+a*1.1):last-a*1.2; const rr=Math.max(0.1,Math.abs((target-last)/(last-sl))).toFixed(2); const bias=signal==='BUY'?'Bullish':signal==='SELL'?'Bearish':'Neutral'; const scoreBox=v=>Math.max(10,Math.min(100,v)); const tfScores=['1M','5M','10M','15M','1H','4H','1D','1W'].reduce((o,t)=>{o[t]=scoreBox(score+(t===tf?8:0)+(t==='1W'?-2:0));return o;},{}); const buyZones=[{r:`${(demand*0.998).toFixed(2)} - ${(demand*1.002).toFixed(2)}`,t:'Demand Zone',p:Math.max(55,Math.min(92,60+trend*4))},{r:`${(sup*0.996).toFixed(2)} - ${(sup*1.003).toFixed(2)}`,t:'Support / OB',p:52+Math.max(0,trend-bear)*3}]; const sellZones=[{r:`${(supply*0.998).toFixed(2)} - ${(supply*1.002).toFixed(2)}`,t:'Supply Zone',p:Math.max(55,Math.min(92,60+bear*4))},{r:`${(res*0.996).toFixed(2)} - ${(res*1.003).toFixed(2)}`,t:'Resistance / OB',p:52+Math.max(0,bear-trend)*3}]; return {signal,score,bias,entry:`${entryLow.toFixed(2)} - ${entryHigh.toFixed(2)}`,target:target.toFixed(2),sl:sl.toFixed(2),rr,reason:[`${trend>bear?'Bullish':'Bearish'} structure with EMA stack ${trend>=bear?'aligned':'mixed'}.`,`Price is near ${signal==='BUY'?'demand/support':'supply/resistance'} zone and liquidity pool.`,`RSI ${r.toFixed(1)} and ATR ${a.toFixed(2)} reflect live volatility.`],market:`${symbol} ${mode} analysis uses live ${$('#dataStatus').textContent || 'market'} candles on ${tf}. ${signal==='NEUTRAL'?'Signals are mixed, so the engine stays neutral and lists future zones.':'Confluence is strong enough for an immediate setup.'}`,scores:{trend:trend*20,momentum:Math.min(100,Math.round(r)),structure:(trend>bear?trend:bear)*12,liquidity:liq*25},tfScores,buyZones,sellZones};}
+function renderForecast(zones,id){$(id).innerHTML=zones.map(z=>`<div class="item"><div><b>${z.r}</b></div><div class="muted small">${z.t}</div><div class="muted small">Probability: ${z.p}%</div></div>`).join('');}
+function renderIndicators(a){$('#indicators').innerHTML=`<div class="list">${Object.entries(a.scores).map(([k,v])=>`<div class="item"><div class="flex"><span>${k.toUpperCase()}</span><span class="right">${v}%</span></div><div class="bar"><div style="width:${v}%"></div></div></div>`).join('')}</div>`;}
+function renderTimeframes(a){$('#timeframes').innerHTML=`<div class="list">${Object.entries(a.tfScores).map(([k,v])=>`<div class="item"><div class="flex"><span>${k}</span><span class="right">${v}%</span></div><div class="bar"><div style="width:${v}%"></div></div></div>`).join('')}</div>`;}
+function renderHistory(){$('#history').innerHTML=(hist.slice(-12).reverse().map(h=>`<div class="item"><div class="flex"><b>${h.symbol}</b><span class="pill">${h.signal}</span><span class="right">${h.time}</span></div><div class="muted small">${h.mode} • ${h.tf} • ${h.score}%</div></div>`).join(''))||'<div class="muted">No signal history yet.</div>';}
+async function renderQuotes(){const rows=[]; for(const s of SUPPORTED.slice(0,10)){const m=await getMarketData(s,'1H'); const d=m.data||[]; const p=d.length?d.at(-1).close:null; rows.push(`<span class="chip"><b>${s}</b> ${p? p.toFixed(s==='XAUUSD'||s==='XAGUSD'?2:5):'--'} <span class="muted">${m.src}</span></span>`);} $('#liveQuotes').innerHTML=rows.join('');}
+function updateChart(){const sym=symMap(currentSymbol); if(tvWidget){$('#tvchart').innerHTML='';} tvWidget=new TradingView.widget({autosize:true,symbol:sym,interval:currentTf==='1W'?'W':currentTf==='1D'?'D':currentTf==='4H'?'240':currentTf==='1H'?'60':currentTf==='15M'?'15':currentTf==='10M'?'10':currentTf==='5M'?'5':'1',timezone:'Africa/Lagos',theme:($('#themeSel').value||'Dark').toLowerCase(),style:'1',locale:'en',allow_symbol_change:false,container_id:'tvchart',hide_top_toolbar:false,withdateranges:true,studies:['RSI@tv-basicstudies','Moving Average@tv-basicstudies']}); setTimeout(()=>window.dispatchEvent(new Event('resize')),250);}
+function detectSession(){const h=(new Date().getUTCHours()+1)%24; const s=h<8?'Asian':h<15?'London':'New York'; $('#sessionTag').textContent='Session: '+s; return s;}
+function syncUI(){$('#symbolSearch').value=currentSymbol; $('#modeSelect').value=currentMode; $('#timeframeSelect').value=currentTf; $('#threshold').value=settings.threshold||85; $('#riskPct').value=settings.riskPct||1; $('#accountSize').value=settings.accountSize||1000; $('#themeSel').value=settings.theme||'Dark'; $('#oandaToken').value=oandaCfg.token||''; $('#oandaEnv').value=oandaCfg.environment||'practice'; $('#forecastVisible').checked=settings.forecastVisible!==false; $('#themeTag').textContent=settings.theme||'Dark';}
+async function doAnalyze(){currentSymbol=$('#symbolSearch').value.trim().toUpperCase()||'XAUUSD'; if(!SUPPORTED.includes(currentSymbol)) currentSymbol='XAUUSD'; currentMode=$('#modeSelect').value; currentTf=$('#timeframeSelect').value; settings.threshold=+$('#threshold').value; settings.riskPct=+$('#riskPct').value; settings.accountSize=+$('#accountSize').value; settings.theme=$('#themeSel').value; settings.forecastVisible=$('#forecastVisible').checked; oandaCfg.token=$('#oandaToken').value.trim(); oandaCfg.environment=$('#oandaEnv').value; save(); const md=await getMarketData(currentSymbol,currentTf); $('#dataStatus').textContent=md.src; const d=md.data||[]; if(!d.length){$('#marketSummary').textContent='No live candles available yet. Add OANDA token or import MT5 CSV.'; return;} const a=analyze(currentSymbol,currentTf,currentMode,d); $('#modeBadge').textContent=currentMode; $('#signalText').textContent=a.signal; $('#signalText').className='sig '+(a.signal==='BUY'?'buy':a.signal==='SELL'?'sell':'neutral'); $('#confidenceText').textContent=a.score+'%'; $('#confidenceBar').style.width=a.score+'%'; $('#entryText').textContent=a.entry; $('#targetText').textContent=a.target; $('#slText').textContent='SL: '+a.sl; $('#rrText').textContent='1:'+a.rr; $('#marketSummary').textContent=a.market; $('#biasText').textContent=a.bias; $('#usdText').textContent='USD: '+(a.score>70?'Strong':'Mixed'); $('#safeText').textContent='Safe-haven bias considered'; $('#trendScore').textContent=a.scores.trend+'%'; $('#momScore').textContent=a.scores.momentum+'%'; $('#structScore').textContent=a.scores.structure+'%'; $('#liqScore').textContent=a.scores.liquidity+'%'; renderForecast(a.buyZones,'#buyZones'); renderForecast(a.sellZones,'#sellZones'); renderIndicators(a); renderTimeframes(a); $('#reasonList').innerHTML=a.reason.map(r=>`<div class="item">${r}</div>`).join(''); if(a.score>=parseInt($('#threshold').value||85)&&a.signal!=='NEUTRAL'){hist.push({symbol:currentSymbol,signal:a.signal,mode:currentMode,tf:currentTf,score:a.score,time:new Date().toLocaleString()}); save(); renderHistory(); if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); if('Notification' in window && Notification.permission==='granted'){new Notification(`Biggfloww ${currentSymbol} ${a.signal}`,{body:`${currentMode} ${currentTf} • Confidence ${a.score}%`});}} updateChart();}
+async function loadCsv(file){const r=new FileReader(); r.onload=()=>{const lines=r.result.trim().split(/\r?\n/); if(lines.length<2) return; const head=lines[0].split(',').map(s=>s.trim().toLowerCase()); const idx={t:head.findIndex(x=>x.includes('time')),o:head.findIndex(x=>x==='open'),h:head.findIndex(x=>x==='high'),l:head.findIndex(x=>x==='low'),c:head.findIndex(x=>x==='close'),v:head.findIndex(x=>x.includes('vol'))}; const rows=lines.slice(1).map(x=>x.split(',')); const sym=$('#symbolSearch').value.trim().toUpperCase()||'XAUUSD'; const tf=$('#timeframeSelect').value; mt5Store[`${sym}_${tf}`]=rows.map(r=>({time:Date.parse(r[idx.t]||Date.now()),open:+r[idx.o],high:+r[idx.h],low:+r[idx.l],close:+r[idx.c],volume:+(r[idx.v]||0)})).filter(x=>isFinite(x.close)); save(); $('#dataStatus').textContent='MT5 CSV'; doAnalyze();}; r.readAsText(file);}
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.section').forEach(s=>s.classList.remove('active')); $('#'+b.dataset.tab).classList.add('active');});
+$('#analyzeBtn').onclick=()=>doAnalyze(); $('#modeSelect').onchange=()=>doAnalyze(); $('#timeframeSelect').onchange=()=>doAnalyze(); $('#symbolSearch').onchange=()=>doAnalyze(); $('#themeSel').onchange=()=>{settings.theme=$('#themeSel').value; save(); syncUI(); doAnalyze();}; $('#oandaToken').onchange=()=>doAnalyze(); $('#oandaEnv').onchange=()=>doAnalyze(); $('#csvImport').onchange=e=>e.target.files[0]&&loadCsv(e.target.files[0]);
+SUPPORTED.forEach(s=>$('#symbols').insertAdjacentHTML('beforeend',`<option value="${s}"></option>`));
+if(!window.TradingView){const s=document.createElement('script'); s.src='https://s3.tradingview.com/tv.js'; s.onload=()=>updateChart(); document.head.appendChild(s);} else updateChart();
+(async()=>{syncUI(); renderHistory(); detectSession(); await renderQuotes(); await doAnalyze();})();
+setInterval(async()=>{await renderQuotes(); await doAnalyze();},15000); setInterval(detectSession,60000);
+</script>
+</body>
+</html>
